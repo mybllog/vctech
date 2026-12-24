@@ -1,0 +1,14 @@
+---
+// Shows the post's cover image, or a generated gradient + section icon if there is none.
+import { gradientFor, iconFor, type Post } from "../site";
+interface Props { post: Post; class?: string }
+const { post, class: cls = "" } = Astro.props;
+const { cover, title } = post.data;
+---
+{cover ? (
+  <div class={`art ${cls}`} style={`background-image:url('${cover}')`}><slot /></div>
+) : (
+  <div class={`art gen ${cls}`} style={`background-image:${gradientFor(title)}`}>
+    <i class={`fa-solid ${iconFor(post)}`}></i><slot />
+  </div>
+)}

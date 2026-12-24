@@ -1,0 +1,32 @@
+---
+import Base from "../layouts/Base.astro";
+import NewsItem from "../components/NewsItem.astro";
+import { allPosts } from "../site";
+const posts = await allPosts();
+---
+<Base title="Search — VC Tech">
+  <h1 class="page-title"><span>//</span> Search: <em id="q"></em></h1>
+  <section class="section latest" style="margin-top:20px">
+    <div class="news-list full" id="results">
+      {posts.map((p) => (
+        <div data-text={`${p.data.title} ${p.data.summary} ${p.data.section} ${p.data.author} ${p.body ?? ""}`.toLowerCase()}>
+          <NewsItem post={p} />
+        </div>
+      ))}
+    </div>
+    <p class="empty" id="none" hidden>No posts match your search.</p>
+  </section>
+</Base>
+<script>
+  const q = (new URLSearchParams(location.search).get("q") ?? "").trim().toLowerCase();
+  document.getElementById("q")!.textContent = q || "everything";
+  let shown = 0;
+  document.querySelectorAll<HTMLElement>("#results > [data-text]").forEach((el) => {
+    const hit = !q || q.split(/\s+/).every((w) => el.dataset.text!.includes(w));
+    el.hidden = !hit;
+    if (hit) shown++;
+  });
+  document.getElementById("none")!.hidden = shown > 0;
+  const input = document.querySelector<HTMLInputElement>(".search input");
+  if (input) input.value = q;
+</script>

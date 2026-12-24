@@ -1,0 +1,70 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Art from "../../components/Art.astro";
+import { allPosts, fmtDate, postUrl, sectionOf, catOf, catUrl, subUrl, SITE, type Post } from "../../site";
+
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+
+interface Props { post: Post; posts: Post[] }
+const { post, posts } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+
+const words = (post.body ?? "").split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 220));
+
+const { category, sub } = sectionOf(post);
+const related = posts.filter((p) => p.id !== post.id && catOf(p) === category).slice(0, 4);
+const trending = posts.filter((p) => p.id !== post.id && p.data.trending).slice(0, 5);
+---
+<Base title={`${d.title} — ${SITE.name}`} description={d.summary} image={d.cover}>
+  <section class="post-hero">
+    <Art post={post} />
+    <div class="inner">
+      <a href={catUrl(category)} class="pill">{category}</a> <a href={subUrl(category, sub)} class="pill" style="background:#fff">{sub}</a>
+      <h1>{d.title}</h1>
+      <div class="post-meta">
+        <span><i class="fa-regular fa-user"></i> {d.author}</span>
+        <span><i class="fa-regular fa-calendar"></i> {fmtDate(d.date)}</span>
+        <span><i class="fa-regular fa-clock"></i> {minutes} min read</span>
+        {d.platforms && <span><i class="fa-solid fa-gamepad"></i> {d.platforms}</span>}
+      </div>
+    </div>
+  </section>
+
+  <div class="post-wrap">
+    <article>
+      <p class="lede">{d.summary}</p>
+      <div class="prose"><Content /></div>
+      {d.score != null && (
+        <div class="verdict">
+          <div class="big">{d.score.toFixed(1)}</div>
+          <div><strong>VC Tech Verdict</strong><small>Score out of 10</small></div>
+        </div>
+      )}
+    </article>
+
+    <aside class="side">
+      {trending.length > 0 && (
+        <section class="section">
+          <div class="sec-head"><h2>Trending</h2></div>
+          {trending.map((p) => (
+            <a href={postUrl(p)} class="mini"><Art post={p} class="thumb" /><div><h5>{p.data.title}</h5><small>{fmtDate(p.data.date)}</small></div></a>
+          ))}
+        </section>
+      )}
+      {related.length > 0 && (
+        <section class="section" style="margin-top:20px">
+          <div class="sec-head"><h2>More {category}</h2></div>
+          {related.map((p) => (
+            <a href={postUrl(p)} class="mini"><Art post={p} class="thumb" /><div><h5>{p.data.title}</h5><small>{fmtDate(p.data.date)}</small></div></a>
+          ))}
+        </section>
+      )}
+    </aside>
+  </div>
+</Base>

@@ -1,0 +1,37 @@
+---
+// Category pages (/category/gaming/) and subcategory pages (/category/gaming/pc-gaming/).
+import Base from "../../layouts/Base.astro";
+import NewsItem from "../../components/NewsItem.astro";
+import { CATEGORIES, TAXONOMY, CAT_ICON, SITE, allPosts, catOf, subOf, catUrl, subUrl, slugify, type Post } from "../../site";
+
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  return CATEGORIES.flatMap((c) => {
+    const inCat = posts.filter((p) => catOf(p) === c);
+    return [
+      { params: { path: slugify(c) }, props: { category: c, sub: null, posts: inCat } },
+      ...TAXONOMY[c].map((s) => ({
+        params: { path: `${slugify(c)}/${slugify(s)}` },
+        props: { category: c, sub: s, posts: inCat.filter((p) => subOf(p) === s) },
+      })),
+    ];
+  });
+}
+
+interface Props { category: (typeof CATEGORIES)[number]; sub: string | null; posts: Post[] }
+const { category, sub, posts } = Astro.props;
+const heading = sub ?? category;
+---
+<Base title={`${heading}${sub ? ` — ${category}` : ""} — ${SITE.name}`}>
+  <div class="crumbs"><a href="/">Home</a> / <a href={catUrl(category)}>{category}</a>{sub && <> / {sub}</>}</div>
+  <h1 class="page-title"><i class={`fa-solid ${CAT_ICON[category]}`} style="color:var(--green);font-size:30px"></i> {heading}</h1>
+  <nav class="chips" aria-label={`${category} sections`}>
+    <a href={catUrl(category)} class={!sub ? "on" : ""}>All</a>
+    {TAXONOMY[category].map((s) => <a href={subUrl(category, s)} class={s === sub ? "on" : ""}>{s}</a>)}
+  </nav>
+  <section class="section latest" style="margin-top:20px">
+    <div class="news-list full">
+      {posts.length ? posts.map((p) => <NewsItem post={p} />) : <p class="empty">Nothing in {heading} yet — check back soon.</p>}
+    </div>
+  </section>
+</Base>

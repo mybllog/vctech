@@ -1,0 +1,99 @@
+---
+import "../styles/global.css";
+import Loader from "../components/Loader.astro";
+import { CATEGORIES, TAXONOMY, CAT_ICON, SITE, catUrl, subUrl, slugify } from "../site";
+interface Props { title?: string; description?: string; image?: string }
+const {
+  title = `${SITE.name} — ${SITE.tagline}`,
+  description = `${SITE.description} ${SITE.positioning}`,
+  image,
+} = Astro.props;
+const path = Astro.url.pathname;
+const isActive = (c: string) => path.startsWith(`/category/${slugify(c)}/`);
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script is:inline>try{if(sessionStorage.getItem("vc-tech-seen"))document.documentElement.classList.add("vc-seen")}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bangers&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+</head>
+<body>
+<Loader />
+<div class="frame">
+  <header>
+    <div class="topbar">
+      <a href="/" class="logo-wrap" aria-label="VC Tech home">
+        <span class="logo"><span class="im">VC</span><span class="gm">TECH</span></span>
+        <span class="tagline">{SITE.tagline}</span>
+      </a>
+      <form class="search" action="/search/" method="get">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" name="q" placeholder="Search movies, games, anime, tech…" aria-label="Search posts" />
+      </form>
+      <nav class="socials" aria-label="Social links">
+        <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="#" aria-label="X / Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="#" aria-label="Reddit"><i class="fa-brands fa-reddit-alien"></i></a>
+        <a href="#" aria-label="Discord"><i class="fa-brands fa-discord"></i></a>
+        <a href="#" aria-label="Twitch"><i class="fa-brands fa-twitch"></i></a>
+      </nav>
+      <a href="#" class="profile">
+        <span class="avatar"><i class="fa-solid fa-user-ninja"></i></span>
+        <div><b>Rage Inferno</b><small><i class="fa-solid fa-star"></i> Level 3</small></div>
+        <span class="chev"><i class="fa-solid fa-chevron-down"></i></span>
+      </a>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <a href="/" class={path === "/" ? "active" : ""}>Home</a>
+      {CATEGORIES.map((c) => (
+        <div class="dd">
+          <a href={catUrl(c)} class={isActive(c) ? "active" : ""}>
+            {c} <i class="fa-solid fa-chevron-down caret"></i>
+          </a>
+          <div class="dd-menu">
+            <a href={catUrl(c)} class="dd-all"><i class={`fa-solid ${CAT_ICON[c]}`}></i> All {c}</a>
+            {TAXONOMY[c].map((s) => <a href={subUrl(c, s)}>{s}</a>)}
+          </div>
+        </div>
+      ))}
+      <a href={subUrl("Movies & TV", "Trailers")} class="live"><i class="fa-solid fa-circle-play"></i> Watch Trailers</a>
+    </nav>
+  </header>
+
+  <main><slot /></main>
+
+  <footer>
+    <div class="foot-brand">
+      <a href="/" class="logo" style="margin-bottom:10px"><span class="im">VC</span><span class="gm">TECH</span></a>
+      <p class="foot-tag">{SITE.tagline}</p>
+      <p>{SITE.positioning}</p>
+      <form class="sub" onsubmit="event.preventDefault();this.querySelector('button').textContent='Subscribed ✓'">
+        <input type="email" placeholder="Your email" required aria-label="Email for newsletter" /><button>Subscribe</button>
+      </form>
+    </div>
+    {CATEGORIES.map((c) => (
+      <div>
+        <h4><a href={catUrl(c)}>{c}</a></h4>
+        <ul>{TAXONOMY[c].map((s) => <li><a href={subUrl(c, s)}>{s}</a></li>)}</ul>
+      </div>
+    ))}
+    <div class="copy"><span>© {new Date().getFullYear()} {SITE.name}. {SITE.description}</span><span>About · Contact · Advertise · Privacy · Terms</span></div>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+---
+import Art from "./Art.astro";
+import { fmtDate, postUrl, sectionOf, type Post } from "../site";
+interface Props { post: Post }
+const { post } = Astro.props;
+const d = post.data;
+const { category, sub } = sectionOf(post);
+---
+<a href={postUrl(post)} class="news">
+  <Art post={post} class="thumb" />
+  <div>
+    <h3>{d.title}</h3>
+    <p>{d.summary}</p>
+    <div class="meta">
+      <span>{category} · {sub}</span><span>By {d.author}</span><span>Posted {fmtDate(d.date)}</span>
+      {d.draft && <span style="color:#f2b600">Draft</span>}
+    </div>
+  </div>
+</a>

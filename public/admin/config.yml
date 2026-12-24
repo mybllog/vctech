@@ -1,0 +1,84 @@
+# Decap CMS — the writing dashboard at /admin
+#
+# On your computer:  `npm run write`, then open http://localhost:4321/admin/index.html
+#                    (local_backend saves straight to the files in this folder).
+#
+# Online: posts are saved to the GitHub repo below once the site is on Netlify.
+backend:
+  name: github
+  repo: mybllog/vctech
+  branch: main
+
+local_backend: true
+
+site_url: https://example.com
+display_url: https://example.com
+logo_url: /admin/logo.svg
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: posts
+    label: Posts
+    label_singular: Post
+    folder: src/content/posts
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} — {{section}} · {{date | date('MMM D, YYYY')}}"
+    sortable_fields: [date, title, section]
+    view_filters:
+      - { label: Drafts, field: draft, pattern: true }
+      - { label: "Movies & TV", field: section, pattern: "^Movies" }
+      - { label: Gaming, field: section, pattern: "^Gaming /" }
+      - { label: "Anime & Animation", field: section, pattern: "^Anime" }
+      - { label: "Entertainment Tech", field: section, pattern: "^Entertainment" }
+      - { label: Reviews, field: section, pattern: "[Rr]eviews" }
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: "Short summary (shown on cards)", name: summary, widget: text }
+      - label: Section
+        name: section
+        widget: select
+        hint: "Category → subcategory"
+        default: "Gaming / Gaming news"
+        options:
+          - { label: "Movies & TV → Movie news", value: "Movies & TV / Movie news" }
+          - { label: "Movies & TV → Reviews", value: "Movies & TV / Reviews" }
+          - { label: "Movies & TV → Trailers", value: "Movies & TV / Trailers" }
+          - { label: "Movies & TV → Upcoming releases", value: "Movies & TV / Upcoming releases" }
+          - { label: "Movies & TV → Streaming platforms", value: "Movies & TV / Streaming platforms" }
+          - { label: "Gaming → PlayStation and Xbox", value: "Gaming / PlayStation and Xbox" }
+          - { label: "Gaming → PC gaming", value: "Gaming / PC gaming" }
+          - { label: "Gaming → Mobile games", value: "Gaming / Mobile games" }
+          - { label: "Gaming → Gaming news", value: "Gaming / Gaming news" }
+          - { label: "Gaming → Game reviews", value: "Gaming / Game reviews" }
+          - { label: "Anime & Animation → Anime releases", value: "Anime & Animation / Anime releases" }
+          - { label: "Anime & Animation → Anime news", value: "Anime & Animation / Anime news" }
+          - { label: "Anime & Animation → Reviews", value: "Anime & Animation / Reviews" }
+          - { label: "Anime & Animation → Manga adaptations", value: "Anime & Animation / Manga adaptations" }
+          - { label: "Anime & Animation → Recommendations", value: "Anime & Animation / Recommendations" }
+          - { label: "Entertainment Tech → Gaming hardware", value: "Entertainment Tech / Gaming hardware" }
+          - { label: "Entertainment Tech → VR and AR", value: "Entertainment Tech / VR and AR" }
+          - { label: "Entertainment Tech → Streaming technology", value: "Entertainment Tech / Streaming technology" }
+          - { label: "Entertainment Tech → Gaming accessories", value: "Entertainment Tech / Gaming accessories" }
+          - { label: "Entertainment Tech → AI in entertainment", value: "Entertainment Tech / AI in entertainment" }
+      - { label: Author, name: author, widget: string, default: "VC Tech Staff" }
+      - { label: Publish date, name: date, widget: datetime, format: "YYYY-MM-DDTHH:mm:ss" }
+      - { label: Cover image, name: cover, widget: image, required: false, hint: "Wide image, about 1600×900. Leave empty to use a generated cover." }
+
+      - { label: "Draft (hide from the live site)", name: draft, widget: boolean, default: false }
+
+      - { label: "Show in homepage hero slider", name: hero, widget: boolean, default: false }
+      - { label: "Hero line 1 (small)", name: heroTop, widget: string, required: false, hint: "e.g. CALL OF DUTY — leave empty to use the title" }
+      - { label: "Hero line 2 (big)", name: heroMain, widget: string, required: false, hint: "e.g. MODERN WARFARE" }
+      - { label: "Hero tagline", name: heroTagline, widget: string, required: false, hint: "e.g. LEGENDS NEVER DIE." }
+
+      - { label: "Show in Trending News", name: trending, widget: boolean, default: false }
+      - { label: "Show in Top Picks of the Week", name: topPick, widget: boolean, default: false }
+      - { label: "Editor's Choice (big card on homepage)", name: featured, widget: boolean, default: false }
+
+      - { label: "Score (0–10, for reviews & top picks)", name: score, widget: number, value_type: float, min: 0, max: 10, step: 0.1, required: false }
+      - { label: "Platforms / where to watch", name: platforms, widget: string, required: false, hint: "e.g. PC/PS5/XBOX, Netflix, In cinemas, Crunchyroll" }
+
+      - { label: Post, name: body, widget: markdown }

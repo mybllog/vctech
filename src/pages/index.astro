@@ -1,0 +1,187 @@
+---
+import Base from "../layouts/Base.astro";
+import Art from "../components/Art.astro";
+import NewsItem from "../components/NewsItem.astro";
+import { allPosts, postUrl, fmtDateTime, catOf, subOf, CATEGORIES, TAXONOMY, CAT_ICON, SITE, catUrl, subUrl } from "../site";
+
+const posts = await allPosts();
+const heroes = posts.filter((p) => p.data.hero).slice(0, 4);
+const trending = posts.filter((p) => p.data.trending).slice(0, 8);
+const games = posts.filter((p) => p.data.topPick).slice(0, 12);
+const countIn = (c: string) => posts.filter((p) => catOf(p) === c).length;
+const featured = posts.find((p) => p.data.featured);
+const latest = posts.filter((p) => p !== featured).slice(0, 10);
+
+const splitTitle = (t: string) => {
+  const w = t.split(" ");
+  const half = Math.ceil(w.length / 2);
+  return [w.slice(0, half).join(" "), w.slice(half).join(" ")];
+};
+---
+<Base>
+  <h1 class="sr-only">{SITE.name} — {SITE.tagline}</h1>
+  {heroes.length > 0 && (
+    <section class="hero" id="hero">
+      {heroes.map((p, i) => {
+        const [a, b] = splitTitle(p.data.title);
+        return (
+          <div class={`slide ${i === 0 ? "active" : ""}`}>
+            {p.data.cover
+              ? <div class="bg" style={`background-image:url('${p.data.cover}')`}></div>
+              : <div class="bg none"></div>}
+            <div class="shade"></div><div class="fire"></div>
+            <div class="hero-copy">
+              <h3>{p.data.heroTop ?? a}</h3>
+              <h1>{p.data.heroMain ?? b}</h1>
+              {p.data.heroTagline && <p>{p.data.heroTagline}</p>}
+              <a href={postUrl(p)} class="cta" aria-label={`Read: ${p.data.title}`}><i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+          </div>
+        );
+      })}
+      <div class="embers" id="embers"></div>
+      <div class="dots" id="dots">
+        {heroes.map((_, i) => <button class={i === 0 ? "active" : ""} aria-label={`Slide ${i + 1}`}></button>)}
+      </div>
+
+      {trending.length > 0 && (
+        <aside class="trending">
+          <div class="trending-head">
+            <h4>Trending News</h4>
+            <div class="ctrls">
+              <button class="circ" id="tDown" aria-label="Next"><i class="fa-solid fa-chevron-down"></i></button>
+              <button class="circ" id="tUp" aria-label="Previous"><i class="fa-solid fa-chevron-up"></i></button>
+            </div>
+          </div>
+          <div class="trend-list">
+            <div class="trend-track" id="trendTrack">
+              {trending.map((p) => (
+                <a href={postUrl(p)} class="tcard">
+                  <Art post={p} class="thumb" />
+                  <div>
+                    <h5>{p.data.title}</h5>
+                    <p>{p.data.summary}</p>
+                    <div class="meta"><span>By {p.data.author}</span><span>Posted {fmtDateTime(p.data.date)}</span></div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </aside>
+      )}
+    </section>
+  )}
+
+  <section class="section explore">
+    <div class="sec-head">
+      <h2>Explore VC Tech</h2>
+      <span class="page-sub" style="margin:0 0 0 8px">{SITE.positioning}</span>
+    </div>
+    <div class="tiles">
+      {CATEGORIES.map((c) => (
+        <div class="tile">
+          <span class="count">{countIn(c)} posts</span>
+          <a href={catUrl(c)} class="ico" aria-label={c}><i class={`fa-solid ${CAT_ICON[c]}`}></i></a>
+          <h3><a href={catUrl(c)}>{c}</a></h3>
+          <ul>{TAXONOMY[c].map((s) => <li><a href={subUrl(c, s)}>{s}</a></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {games.length > 0 && (
+    <section class="section">
+      <div class="sec-head">
+        <h2>Top Picks of the Week</h2>
+        <a href="/search/?q=review" class="go" aria-label="All reviews"><i class="fa-solid fa-arrow-right"></i></a>
+        <div class="ctrls">
+          <button class="circ" id="gPrev" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+          <button class="circ" id="gNext" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+      <div class="games" id="games">
+        {games.map((p) => (
+          <a href={postUrl(p)} class="game">
+            <Art post={p} class="cover">
+              {p.data.score != null && <span class="score">{p.data.score.toFixed(1)}</span>}
+            </Art>
+            <h6>{p.data.title}</h6>
+            <small>{p.data.platforms ?? subOf(p)}</small>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <div class="split">
+    <section class="section latest">
+      <div class="sec-head">
+        <h2>Latest News</h2>
+        <a href="/search/" class="go" aria-label="All posts"><i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="news-list">
+        {latest.length ? latest.map((p) => <NewsItem post={p} />) : <p class="empty">No posts yet — write your first one at /admin.</p>}
+      </div>
+    </section>
+
+    {featured && (
+      <a href={postUrl(featured)} class="feature">
+        <Art post={featured} class="bgimg" />
+        <span class="tag">{catOf(featured)} · {subOf(featured)}</span>
+        <div class="body">
+          <span class="pill">Editor's Choice</span>
+          <h2>{featured.data.title}</h2>
+          <p>{featured.data.summary}</p>
+          <span class="read">Read More <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </a>
+    )}
+  </div>
+</Base>
+
+<script>
+  // Hero slider
+  const slides = [...document.querySelectorAll<HTMLElement>(".slide")];
+  const dots = [...document.querySelectorAll<HTMLButtonElement>("#dots button")];
+  let cur = 0;
+  let timer: ReturnType<typeof setInterval> | undefined;
+  const go = (i: number) => {
+    if (!slides.length) return;
+    slides[cur].classList.remove("active"); dots[cur]?.classList.remove("active");
+    cur = (i + slides.length) % slides.length;
+    slides[cur].classList.add("active"); dots[cur]?.classList.add("active");
+  };
+  const reset = () => { clearInterval(timer); if (slides.length > 1) timer = setInterval(() => go(cur + 1), 6000); };
+  dots.forEach((d, i) => d.addEventListener("click", () => { go(i); reset(); }));
+  reset();
+
+  // Embers
+  const em = document.getElementById("embers");
+  if (em) for (let i = 0; i < 40; i++) {
+    const s = document.createElement("span");
+    s.style.left = Math.random() * 100 + "%";
+    s.style.setProperty("--dx", Math.random() * 120 - 60 + "px");
+    s.style.animationDuration = 4 + Math.random() * 6 + "s";
+    s.style.animationDelay = -Math.random() * 10 + "s";
+    s.style.opacity = String(0.4 + Math.random() * 0.6);
+    em.appendChild(s);
+  }
+
+  // Trending (vertical)
+  const track = document.getElementById("trendTrack");
+  if (track) {
+    const total = track.children.length, step = 118, visible = 3;
+    let idx = 0;
+    const move = (d: number) => {
+      idx = Math.max(0, Math.min(Math.max(0, total - visible), idx + d));
+      track.style.transform = `translateY(${-idx * step}px)`;
+    };
+    document.getElementById("tDown")?.addEventListener("click", () => move(1));
+    document.getElementById("tUp")?.addEventListener("click", () => move(-1));
+  }
+
+  // Games carousel
+  const g = document.getElementById("games");
+  document.getElementById("gNext")?.addEventListener("click", () => g?.scrollBy({ left: 460 }));
+  document.getElementById("gPrev")?.addEventListener("click", () => g?.scrollBy({ left: -460 }));
+</script>
