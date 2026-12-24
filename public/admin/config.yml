@@ -3,16 +3,19 @@
 # On your computer:  `npm run write`, then open http://localhost:4321/admin/index.html
 #                    (local_backend saves straight to the files in this folder).
 #
-# Online: posts are saved to the GitHub repo below once the site is on Netlify.
+# Online: log in with GitHub at https://vctech-seven.vercel.app/admin — posts are saved
+#         to the repo below and Vercel redeploys the site. Login runs through /api/auth.
 backend:
   name: github
   repo: mybllog/vctech
   branch: main
+  base_url: https://vctech-seven.vercel.app
+  auth_endpoint: api/auth
 
 local_backend: true
 
-site_url: https://example.com
-display_url: https://example.com
+site_url: https://vctech-seven.vercel.app
+display_url: https://vctech-seven.vercel.app
 logo_url: /admin/logo.svg
 
 media_folder: public/images/uploads

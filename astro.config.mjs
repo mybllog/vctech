@@ -1,4 +1,5 @@
 import { defineConfig } from "astro/config";
+import vercel from "@astrojs/vercel";
 
 // On your computer, make /admin and /admin/ open the writing dashboard
 // (hosts like Netlify already do this for the live site).
@@ -23,4 +24,6 @@ export default defineConfig({
   site: "https://vctech-seven.vercel.app",
   devToolbar: { enabled: false },
   integrations: [adminRedirect],
+  // Pages stay static; only /api/auth and /api/callback (dashboard login) run on Vercel.
+  adapter: vercel(),
 });

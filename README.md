@@ -46,20 +46,24 @@ if you change it, update the matching `Section` options in `public/admin/config.
 
 A post without a cover image gets a generated colour cover.
 
-## Putting it online (free, Netlify)
+## Online (Vercel)
 
-1. Push this folder to a new GitHub repository.
-2. In `public/admin/config.yml`, set `repo:` to `your-github-username/your-repo-name`.
-3. On [Netlify](https://app.netlify.com): **Add new site → Import from Git** → pick the repo.
-   Build command `npm run build`, publish directory `dist`.
-4. Let the dashboard log in with GitHub: create a GitHub OAuth app
-   (GitHub → Settings → Developer settings → OAuth Apps) with callback URL
-   `https://api.netlify.com/auth/done`, then add its Client ID/Secret in Netlify under
-   **Site configuration → Access & security → OAuth → Install provider → GitHub**.
-5. Put your Netlify address in `astro.config.mjs` (`site:`) and `config.yml` (`site_url`).
+The site is live at https://vctech-seven.vercel.app and redeploys on every push to `main`.
+Write online at **https://vctech-seven.vercel.app/admin** and log in with GitHub.
 
-After that, write at `https://your-site.netlify.app/admin` from any computer;
-each publish rebuilds the site in about a minute.
+The dashboard's GitHub login runs through the site's own routes (`src/pages/api/auth.ts`
+and `src/pages/api/callback.ts`). They need a GitHub OAuth app:
+
+1. GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**
+   - Homepage URL: `https://vctech-seven.vercel.app`
+   - Authorization callback URL: `https://vctech-seven.vercel.app/api/callback`
+2. Copy the **Client ID** and generate a **Client secret**.
+3. Vercel → your project → **Settings → Environment Variables**, add
+   `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (Production).
+4. Redeploy (Deployments → ⋯ → Redeploy).
+
+If the site address changes, update it in `astro.config.mjs` (`site`), in
+`public/admin/config.yml` (`base_url`, `site_url`) and in the OAuth app.
 
 ## Commands
 
