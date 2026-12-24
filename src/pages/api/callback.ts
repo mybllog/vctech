@@ -4,6 +4,9 @@ import type { APIRoute } from "astro";
 
 export const prerender = false;
 
+// Public address from astro.config.mjs (`site`) — see auth.ts for why we don't use the request URL.
+const SITE_ORIGIN = new URL(import.meta.env.SITE).origin;
+
 function reply(origin: string, status: "success" | "error", content: object) {
   const message = `authorization:github:${status}:${JSON.stringify(content)}`;
   // The dashboard says "authorizing:github"; we answer only to our own site's window.
@@ -25,7 +28,7 @@ function reply(origin: string, status: "success" | "error", content: object) {
 }
 
 export const GET: APIRoute = async ({ url, cookies }) => {
-  const origin = url.origin;
+  const origin = SITE_ORIGIN;
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const expected = cookies.get("decap_oauth_state")?.value;
@@ -48,7 +51,7 @@ export const GET: APIRoute = async ({ url, cookies }) => {
         client_id: clientId,
         client_secret: clientSecret,
         code,
-        redirect_uri: new URL("/api/callback", origin).toString(),
+        redirect_uri: `${SITE_ORIGIN}/api/callback`,
       }),
     });
     const data = await res.json();
