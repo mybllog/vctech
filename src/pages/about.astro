@@ -4,10 +4,10 @@ import { CATEGORIES } from "../categories";
 import { catUrl, CAT_ICON } from "../site";
 
 const pillars = [
-  { word: "Explore", icon: "fa-compass", text: "Discover the latest releases, trends and updates across games, film, TV, anime and tech." },
-  { word: "Experience", icon: "fa-gamepad", text: "Dive into the stories, worlds and innovations that make entertainment worth your time." },
-  { word: "Review", icon: "fa-star", text: "Rate what you watch and play, and share honest opinions that help others choose." },
-  { word: "Connect", icon: "fa-users", text: "Join a welcoming community of fans where every voice and perspective matters." },
+  { word: "Explore", icon: "fa-compass" },
+  { word: "Experience", icon: "fa-gamepad" },
+  { word: "Review", icon: "fa-star" },
+  { word: "Connect", icon: "fa-users" },
 ];
 ---
 <Base title="About Us — VC Tech" description="Welcome to VC Tech, your ultimate entertainment and technology hub.">
@@ -41,12 +41,11 @@ const pillars = [
       <div class="pillar">
         <span class="ico"><i class={`fa-solid ${p.icon}`}></i></span>
         <h3>{p.word}.</h3>
-        <p>{p.text}</p>
       </div>
     ))}
   </section>
 
-  <p class="motto">VC Tech — <span>Explore. Experience. Review. Connect.</span></p>
+  <p class="motto">VC Tech - <span>Explore. Experience. Review. Connect.</span></p>
 </Base>
 
 <style>
