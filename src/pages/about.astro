@@ -1,0 +1,76 @@
+---
+import Base from "../layouts/Base.astro";
+import { CATEGORIES } from "../categories";
+import { catUrl, CAT_ICON } from "../site";
+
+const pillars = [
+  { word: "Explore", icon: "fa-compass", text: "Discover the latest releases, trends and updates across games, film, TV, anime and tech." },
+  { word: "Experience", icon: "fa-gamepad", text: "Dive into the stories, worlds and innovations that make entertainment worth your time." },
+  { word: "Review", icon: "fa-star", text: "Rate what you watch and play, and share honest opinions that help others choose." },
+  { word: "Connect", icon: "fa-users", text: "Join a welcoming community of fans where every voice and perspective matters." },
+];
+---
+<Base title="About Us — VC Tech" description="Welcome to VC Tech, your ultimate entertainment and technology hub.">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <i class="fa-solid fa-chevron-right"></i> <span>About Us</span></nav>
+
+  <section class="about-hero">
+    <p class="kicker">// About Us</p>
+    <h1>Welcome to <span>VC Tech</span></h1>
+    <p class="sub">Your Ultimate Entertainment and Technology Hub!</p>
+  </section>
+
+  <div class="about-body">
+    <div class="prose">
+      <p class="lede">VC Tech is a dynamic technology and entertainment blog dedicated to bringing together people who share a passion for games, movies and TV shows, anime and animation, cartoons, and emerging entertainment technologies.</p>
+      <p>Our platform is designed to keep readers informed, entertained, and engaged with the latest trends, releases, updates, and developments across the entertainment and technology industries. From exciting gaming experiences and blockbuster movies to captivating anime series, animated productions, and innovative entertainment technologies, VC Tech provides a space where enthusiasts can explore, discover, and share their interests.</p>
+      <p>Beyond providing information, VC Tech encourages an interactive community where readers can express their opinions, share experiences, rate content, and write honest reviews. Whether it is reviewing a newly released movie, discussing an exciting game, sharing thoughts on an anime series, or exploring the latest developments in entertainment technology, every voice and perspective matters.</p>
+      <p>Our goal is to create a welcoming platform that connects entertainment lovers, sparks meaningful conversations, promotes diverse opinions, and helps readers discover content worth their time.</p>
+      <blockquote>At VC Tech, entertainment goes beyond watching and playing; it is about discovering, experiencing, reviewing, and sharing what you love.</blockquote>
+    </div>
+
+    <aside class="about-cats">
+      <h2>What we cover</h2>
+      {CATEGORIES.map((c) => (
+        <a href={catUrl(c)}><i class={`fa-solid ${CAT_ICON[c]}`}></i>{c}<i class="fa-solid fa-arrow-right go"></i></a>
+      ))}
+    </aside>
+  </div>
+
+  <section class="pillars" aria-label="Our motto">
+    {pillars.map((p) => (
+      <div class="pillar">
+        <span class="ico"><i class={`fa-solid ${p.icon}`}></i></span>
+        <h3>{p.word}.</h3>
+        <p>{p.text}</p>
+      </div>
+    ))}
+  </section>
+
+  <p class="motto">VC Tech — <span>Explore. Experience. Review. Connect.</span></p>
+</Base>
+
+<style>
+  .about-hero{margin-top:22px;padding:48px 40px;border-radius:10px;border-left:7px solid var(--green);background:radial-gradient(circle at 85% 20%,rgba(122,201,67,.22),transparent 55%),var(--panel)}
+  .kicker{font-family:Oswald,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--green);font-size:13px}
+  .about-hero h1{font-family:Oswald,sans-serif;font-weight:600;text-transform:uppercase;font-size:clamp(34px,5vw,60px);line-height:1.05;margin-top:10px}
+  .about-hero h1 span{color:var(--green)}
+  .about-hero .sub{margin-top:12px;font-size:18px;color:var(--muted)}
+  .about-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;margin-top:40px;align-items:start}
+  .lede{font-size:19px;color:#fff}
+  .about-cats{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;position:sticky;top:20px}
+  .about-cats h2{font-family:Oswald,sans-serif;font-weight:500;text-transform:uppercase;font-size:20px;margin-bottom:12px}
+  .about-cats a{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--line);font-weight:600;transition:color .2s}
+  .about-cats a i:first-child{color:var(--green);width:20px;text-align:center}
+  .about-cats a .go{margin-left:auto;font-size:12px;color:var(--muted)}
+  .about-cats a:hover{color:var(--green)}
+  .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:48px}
+  .pillar{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px 20px;transition:border-color .2s,transform .2s}
+  .pillar:hover{border-color:var(--green);transform:translateY(-3px)}
+  .pillar .ico{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-size:20px;color:#111;background:var(--green)}
+  .pillar h3{font-family:Oswald,sans-serif;font-weight:500;text-transform:uppercase;font-size:24px;margin-top:16px}
+  .pillar p{color:var(--muted);font-size:14px;line-height:1.7;margin-top:8px}
+  .motto{margin-top:44px;text-align:center;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:2px;font-size:clamp(18px,2.4vw,28px)}
+  .motto span{color:var(--green)}
+  @media (max-width:1150px){.about-body{grid-template-columns:1fr}.about-cats{position:static}.pillars{grid-template-columns:1fr 1fr}}
+  @media (max-width:640px){.about-hero{padding:32px 22px}.pillars{grid-template-columns:1fr}}
+</style>

@@ -71,6 +71,7 @@ const isActive = (c: string) => path.startsWith(`/category/${slugify(c)}/`);
           </div>
         </div>
       ))}
+      <a href="/about/" class={path.startsWith("/about") ? "active" : ""}>About Us</a>
       <a href={subUrl("Movies & TV", "Trailers")} class="live"><i class="fa-solid fa-circle-play"></i> Watch Trailers</a>
     </nav>
   </header>
@@ -92,7 +93,7 @@ const isActive = (c: string) => path.startsWith(`/category/${slugify(c)}/`);
         <ul>{TAXONOMY[c].map((s) => <li><a href={subUrl(c, s)}>{s}</a></li>)}</ul>
       </div>
     ))}
-    <div class="copy"><span>© {new Date().getFullYear()} {SITE.name}. {SITE.description}</span><span>About · Contact · Advertise · Privacy · Terms</span></div>
+    <div class="copy"><span>© {new Date().getFullYear()} {SITE.name}. {SITE.description}</span><span><a href="/about/">About Us</a> · Contact · Advertise · Privacy · Terms</span></div>
   </footer>
 </div>
 </body>
